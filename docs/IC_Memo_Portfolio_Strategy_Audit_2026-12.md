@@ -5,7 +5,8 @@
 **Date:** 8 December 2026  
 **Subject:** Validation of the monthly allocation strategy encoded in the investment app ("Euro Coach") and of its live configuration  
 **Market and currency:** France / Eurozone; all figures in euros (€)  
-**Status:** **CONDITIONAL — RESTRUCTURE FIRST**
+**Status:** **CONDITIONAL — RESTRUCTURE FIRST**  
+**Revision:** 2, 8 December 2026. Backtest figures recomputed after a price-dating fix, and the reference-price count corrected (Appendix B). The verdict and recommendations are unchanged.
 
 > **Scope.** The strategy section of the request was left blank, so this memo audits the strategy that actually exists. That means the allocation rules in the application's engine, its instrument catalogue and presets, its news-driven tactical layer, and the live configuration stored in its database on 8 December 2026: €100 a month, balanced profile, 20% emergency reserve, 40% maximum single position, 25% gain reinvestment, and no holdings after a "Start Fresh" reset on 6 December 2026. The template's business-holding dimensions (EBE multiples, BFR, IS, régime mère-fille, holding animatrice, CFE/CVAE, payroll) are mapped to their retail equivalents in §2 and benchmarked in Appendix C. This is not personalised investment advice: the investor's age, horizon, income stability, debts, tax bracket and existing savings are unknown, and §8 makes each of them a gating item.
 
@@ -13,12 +14,12 @@
 
 **Status: Conditional — Restructure First.**
 
-The intent is sound: a monthly, unlevered savings plan in French wrappers, with a cash reserve and a balanced mix. Its default lines would have compounded at +6.9% a year since mid-2014, with an 8% worst drawdown. The engine that turns this intent into orders is not fit to receive money:
+The intent is sound: a monthly, unlevered savings plan in French wrappers, with a cash reserve and a balanced mix. Its default lines would have compounded at +6.9% a year since mid-2014, with a 7% worst drawdown. The engine that turns this intent into orders is not fit to receive money:
 
 - it inflates contributions from paper gains;
 - it recreates a phantom portfolio after a reset;
 - it routes ineligible funds into the PEA;
-- it mislabels three lines and misprices six, one of them by a factor of 25.
+- it mislabels three lines and misprices nine, one of them by a factor of 25.
 
 At €100 a month it also emits ten orders, none of which can buy a single whole unit. Fix the engine, collapse the plan to three lines and one order a month, and the strategy becomes approvable.
 
@@ -27,20 +28,20 @@ At €100 a month it also emits ten orders, none of which can buy a single whole
 ### Top three strengths
 
 1. **A correct French foundation with zero leverage.** The design uses the right building blocks for a French saver: the Livret A for the reserve, the PEA for equities, assurance-vie for defensive money, and a CTO only for what a PEA cannot hold. There is no borrowing and no derivatives, and saving is monthly and disciplined.
-2. **A default mix that is defensible on risk.** Rebalanced monthly from July 2014 to November 2026, the engine's default lines returned +6.9% a year, with 6.5% volatility, a −8.0% maximum drawdown and −4.1% in 2022, when MSCI World in euros lost 13.7%. Before costs, a €100-a-month plan beat the Livret A in 99% of rolling 36-month windows.
+2. **A default mix that is defensible on risk.** Rebalanced monthly from July 2014 to November 2026, the engine's default lines returned +6.9% a year, with 6.3% volatility, a −6.9% maximum drawdown and −4.1% in 2022, when MSCI World in euros lost 13.7%. Before costs, a €100-a-month plan beat the Livret A in 99% of rolling 36-month windows.
 3. **Guardrails in intent, in a small code base.** A reserve floor, position caps, a drawdown stance and alert thresholds already exist. The defects below sit in about twenty identified places in the code and can be fixed and regression-tested in days.
 
 ### Top three deal-breaking risks
 
 1. **Engine defects that change euro amounts.**
-   - Gain reinvestment adds 25% of *cumulative* unrealised P&L *every month*, so a €10,000 paper gain turns a €100 plan into €2,600 a month. Replayed on 2014–2026 data, the €100 plan would have called for €341,783 of contributions, peaking at €15,586 in a single month.
+   - Gain reinvestment adds 25% of *cumulative* unrealised P&L *every month*, so a €10,000 paper gain turns a €100 plan into €2,600 a month. Replayed on 2014–2026 data, the €100 plan would have called for €354,006 of contributions, peaking at €15,783 in a single month.
    - "Start Fresh" re-seeds €16,532.90 of demo holdings carrying €1,302.40 of paper gains, which lifts the first budget from €100 to €425.60.
    - Ineligible funds are flagged for the PEA, and any unheld tactical symbol, including the US-domiciled VOO, defaults to the PEA.
-2. **Not executable at €100 a month.** The plan has six lines and tranches of €2.50–€12.50, and buys zero whole units in any line at 8 December prices. Realistic CTO order fees (€1–€1.99) cost €4.22–€8.19 a month, which is 5–10% of the money invested. They cut the median 36-month return from +7.1% to +4.1% or +1.1% a year, and lift the share of windows trailing the Livret A from 1% to 25% or 55%.
+2. **Not executable at €100 a month.** The plan has six lines and tranches of €2.50–€12.50, and buys zero whole units in any line at 8 December prices. Realistic CTO order fees (€1–€1.99) cost €4.22–€8.19 a month, which is 5–10% of the money invested. They cut the median 36-month return from +7.1% to +4.0% or +1.1% a year, and lift the share of windows trailing the Livret A from 1% to 22% or 55%.
 3. **No demonstrable edge in the active layer, and pro-cyclical rules.**
    - A keyword scorer on mostly US, English-language headlines drives the tactical sleeve, which can take up to 30% of the invested budget on the balanced profile.
-   - The RSI/SMA timing rule lost 0.25% against investing on day one while placing 69% more orders.
-   - "Hold & Protect" diverts 60% of contributions to cash after losses. That cost 0.95–1.31 points a year in every 36-month cohort that started into the 2022 drawdown.
+   - The RSI/SMA timing rule lost 0.23% against investing on day one while placing 65% more orders.
+   - "Hold & Protect" diverts 60% of contributions to cash after losses. That cost 1.03–1.27 points a year in every 36-month cohort that started into the 2022 drawdown.
 
 ## 2. Scope, mapping and assumptions
 
@@ -89,19 +90,19 @@ At €100 a month it also emits ten orders, none of which can buy a single whole
 
 | # | Strategy assumption | French/EU benchmark and evidence | Severity | Required mitigation |
 |---|---|---|---|---|
-| 1 | Reinvesting 25% of gains accelerates compounding safely | Implemented on *cumulative* unrealised P&L every month (`manager.py:533`, `554`). A €10,000 paper gain makes a €100 plan ask €2,600 a month. The 2014–2026 replay asks €341,783 against €14,900 planned, peaking at €15,586 in Nov 2026 | Critical | Reinvest only realised income or the period's net gain; cap the monthly budget at 1.5× base; require confirmation above base |
+| 1 | Reinvesting 25% of gains accelerates compounding safely | Implemented on *cumulative* unrealised P&L every month (`manager.py:533`, `554`). A €10,000 paper gain makes a €100 plan ask €2,600 a month. The 2014–2026 replay asks €354,006 against €14,900 planned, peaking at €15,783 in Nov 2026 | Critical | Reinvest only realised income or the period's net gain; cap the monthly budget at 1.5× base; require confirmation above base |
 | 2 | "Start Fresh" gives a clean slate | Demo holdings are re-seeded whenever the holdings table is empty (`db.py:372–373`): a €16,532.90 phantom portfolio and €1,302.40 phantom gain take the budget from €100 to €425.60 | Critical | Seed demo data only at first install, behind an explicit flag; regression test |
-| 3 | Catalogue lines are correctly labelled, priced and wrapper-eligible | CSH2 and MEUD are flagged PEA but are not PEA-eligible (justETF). MTH.PA, labelled "Euro Gov 7–10Y, stability High", is the 25+Y fund (2022 proxy −34.3%, max drawdown −42%). EUN0 is Europe, not World, min vol. SEL tracks Stoxx Europe, not Euro Stoxx, Select Dividend 30. Reference prices are wrong by up to 25.6× (PMEH €328 vs €12.81) | Critical | ISIN-keyed catalogue with a verified PEA flag, duration bucket and daily price sanity check (±20% of the last close) |
+| 3 | Catalogue lines are correctly labelled, priced and wrapper-eligible | CSH2 and MEUD are flagged PEA but are not PEA-eligible (justETF). MTH.PA, labelled "Euro Gov 7–10Y, stability High", is the 25+Y fund (2022 proxy −34.3%, max drawdown −42%). EUN0 is Europe, not World, min vol. SEL tracks Stoxx Europe, not Euro Stoxx, Select Dividend 30. Nine of 14 reference prices are more than 20% off the market, by up to 25.6× (PMEH €328 vs €12.81) | Critical | ISIN-keyed catalogue with a verified PEA flag, duration bucket and daily price sanity check (±20% of the last close) |
 | 4 | Unheld tactical symbols can default to the PEA | `manager.py:682` labels 4GLD.DE (a gold ETC), MTA.PA and VOO as PEA. VOO is US-domiciled with no PRIIPs key information document, so EU retail investors cannot buy it (EP question E-9-2021-004745) | Critical | No default wrapper: unknown or non-UCITS symbols are blocked |
 | 5 | €100 a month can be spread over six lines in tranches | Tranches of €2.50–€12.50 against unit prices of €33.99–€177 buy zero whole units in any line at 8 Dec 2026 prices. PEA positions are whole units only | High | One or two lines a month; low unit-price PEA ETFs (DCAM ~€6.24, WPEA ~€7.05); one order per line |
-| 6 | Brokerage costs are negligible | PEA brokerage is capped at 0.5% of the order (BoursoBank), but 4 CTO orders a month at €1–€1.99 cost €4.22–€8.19 a month, 5.3–10.2% of the €80 invested. The median 36-month IRR falls from 7.1% to 4.1% or 1.1%; windows trailing the Livret A rise from 1% to 25% or 55% | High | No monthly CTO orders; one CTO order a year; a free PEA savings plan for the core |
+| 6 | Brokerage costs are negligible | PEA brokerage is capped at 0.5% of the order (BoursoBank), but 4 CTO orders a month at €1–€1.99 cost €4.22–€8.19 a month, 5.3–10.2% of the €80 invested. The median 36-month IRR falls from 7.1% to 4.0% or 1.1%; windows trailing the Livret A rise from 1% to 22% or 55% | High | No monthly CTO orders; one CTO order a year; a free PEA savings plan for the core |
 | 7 | The news-driven tactical sleeve adds return | The scorer is a 0.12 base plus substring keyword weights (`rss.py:123`, `143`). Median score 0.40; 18% of the 109 stored items cross the 0.55 notify threshold and 6% are "critical" (≥ 0.80). 11 substring false positives ("pea" in "peaks", "gold" in "Goldman", "euro" in "Europe"). ~63% of items come from US or global English feeds. The most active retail traders earned 11.4% a year against 17.9% for the market (Barber & Odean 2000) | High | Tactical share 0% until a pre-registered, 24-month out-of-sample test shows net outperformance; news becomes information only |
-| 8 | RSI/SMA timing improves entry prices | On MSCI World (CW8), 2014–2026: −0.25% final value against investing on day one, with 249 orders instead of 147. Vanguard (2023): investing at once beat cost averaging about two-thirds of the time | Medium | Invest on a fixed day each month; no tranche splitting |
-| 9 | "Hold & Protect" (60% to cash after losses) protects capital | It cuts purchases exactly when prices are low. In 36-month cohorts starting Jul 2021 to Apr 2022 it was active for 8–10 months and cut IRR by 0.95–1.31 points (for example 7.06% vs 8.37%) | High | A fixed emergency fund outside the plan, plus ±5-point rebalancing bands |
-| 10 | The bond sleeve is defensive | Euro government 7–10Y lost 19.2% in 2022 (max drawdown −22.1%); the 25+Y proxy lost 34.3%; EUR IG corporates lost 13.6%. 2022 correlations with MSCI World ran from +0.47 to +0.67. The French 10-year spread is 124–130 bp, with negative outlooks from S&P and Fitch. Only 1–3Y government bonds held up (−4.3%) | High | Defensive sleeve in the Livret A, LDDS, LEP and fonds euros (capital guaranteed); any bonds at three years' duration or less |
-| 11 | "Calm and defensive" equities reduce risk | 2022 correlations with MSCI World of +0.72 (healthcare) to +0.95 (water). In the GFC (Jan 2008 to Mar 2009): Euro Stoxx Select Dividend 30 −66.4%, water −45.8%, Europe healthcare −29.3% | Medium | Treat them as equity; fold them into one world equity line |
-| 12 | Real assets diversify | European listed real estate (PMEH) lost 36.4% in 2022, with a −43.1% max drawdown and +0.84 correlation; global infrastructure (IQQI) held up (−0.4%) | Medium | Drop PMEH; infrastructure optional above €25,000 |
-| 13 | Gold is a reliable hedge | Gold (4GLD) returned +10.9% a year over 2014–2026 and +7.1% in 2022, with a −0.15 correlation: the only true diversifier. But it is down 7.1% in 2026 to date, and removing it cuts the default mix's CAGR from 6.9% to 5.9%, so part of the backtest is an exceptional gold run | Medium | Cap at 10%; buy once a year; do not extrapolate the 2014–2026 return |
+| 8 | RSI/SMA timing improves entry prices | On MSCI World (CW8), 2014–2026: −0.23% final value against investing on day one, with 243 orders instead of 147. Vanguard (2023): investing at once beat cost averaging about two-thirds of the time | Medium | Invest on a fixed day each month; no tranche splitting |
+| 9 | "Hold & Protect" (60% to cash after losses) protects capital | It cuts purchases exactly when prices are low. In 36-month cohorts starting Jul 2021 to Apr 2022 it was active for 8–11 months and cut IRR by 1.03–1.27 points (for example 6.68% vs 7.80%) | High | A fixed emergency fund outside the plan, plus ±5-point rebalancing bands |
+| 10 | The bond sleeve is defensive | Euro government 7–10Y lost 19.2% in 2022 (max drawdown −22.0%); the 25+Y proxy lost 34.3%; EUR IG corporates lost 13.6%. 2022 correlations with MSCI World ran from +0.67 to +0.71. The French 10-year spread is 124–130 bp, with negative outlooks from S&P and Fitch. Only 1–3Y government bonds held up (−4.3%) | High | Defensive sleeve in the Livret A, LDDS, LEP and fonds euros (capital guaranteed); any bonds at three years' duration or less |
+| 11 | "Calm and defensive" equities reduce risk | 2022 correlations with MSCI World of +0.59 (Select Dividend) to +0.96 (water). In the GFC (Jan 2008 to Mar 2009): Euro Stoxx Select Dividend 30 −68.5%, water −47.2%, Europe healthcare −28.9% | Medium | Treat them as equity; fold them into one world equity line |
+| 12 | Real assets diversify | European listed real estate (PMEH) lost 36.4% in 2022, with a −43.0% max drawdown and +0.79 correlation; global infrastructure (IQQI) held up (−0.4%) | Medium | Drop PMEH; infrastructure optional above €25,000 |
+| 13 | Gold is a reliable hedge | Gold (4GLD) returned +10.9% a year over 2014–2026 and +7.1% in 2022, with a near-zero correlation (+0.05 in 2022, −0.02 over the period): the only true diversifier. But it is down 7.1% in 2026 to date, and removing it cuts the default mix's CAGR from 6.9% to 5.9%, so part of the backtest is an exceptional gold run | Medium | Cap at 10%; buy once a year; do not extrapolate the 2014–2026 return |
 | 14 | The cash reserve earns a safe return | The Livret A pays 1.7% since 1 Aug 2026 against French CPI of 2.9% (Nov): −1.2 points real. The LEP pays 2.5% if eligible (2026 income ceiling €23,028 for a single person); fonds euros averaged 2.6% in 2025 | Medium | LEP first if eligible; size the emergency fund in months of expenses, held outside the plan |
 | 15 | The app's tax knowledge is current | The coach's knowledge base still says "30% flat tax" and "17.2% social charges" (`seed_data.py:221`, `229`). Since 1 Jan 2026 the PFU is 31.4% (12.8% + 18.6%) and PEA social charges are 18.6%; assurance-vie stays at 17.2% (LFSS 2026, art. 12) | Medium | A versioned tax table with effective dates, updated after each LF/LFSS vote |
 | 16 | The guidance is French-market relevant | The knowledge base recommends SGOV, BIL, VOO, QQQ, IEF and GLD (US-domiciled, no KID) and centres on Fed, FOMC and DXY signals; most of the 7 default RSS feeds are US or English-language | Medium | UCITS equivalents; ECB, Banque de France, INSEE and AMF feeds |
@@ -127,13 +128,13 @@ At €100 a month it also emits ten orders, none of which can buy a single whole
 | Whole units bought at 8 Dec prices | 0 in every line | 7–8 units of the World ETF |
 | Order fees per month | €4.22–€8.19 (5.3–10.2% of the €80 invested) | €0 on a free savings plan; at most €0.25 otherwise (0.5% PEA cap) |
 | Leverage | None | None |
-| Backtest DCA IRR, Jul 2014–Nov 2026 | +7.23% before fees; +6.57% or +5.93% after fees | +8.40% (no order fees) |
-| Median 36-month IRR | +7.1% before fees; +4.1% or +1.1% after fees | +7.4% |
-| Static max drawdown / 2022 | −8.0% / −4.1% | −11.2% / −5.5% |
+| Backtest DCA IRR, Jul 2014–Nov 2026 | +7.18% before fees; +6.52% or +5.87% after fees | +8.34% (no order fees) |
+| Median 36-month IRR | +7.1% before fees; +4.0% or +1.1% after fees | +7.2% |
+| Static max drawdown / 2022 | −6.9% / −4.1% | −9.3% / −5.6% |
 | Bear case on €10,000: GFC-style crash | −€1,505 | −€1,970 |
 | 2027 stagflation and French-spread stress on €10,000 | −€810 | −€1,000 |
 
-The recommended mix carries slightly more equity risk (6.9% volatility against 6.5%). It is not chosen for its backtest return, which benefits from a strong decade for world equities. It is chosen because it can be executed, costs almost nothing, and shows its risk in one number: the equity share.
+The recommended mix carries slightly more equity risk (6.5% volatility against 6.3%). It is not chosen for its backtest return, which benefits from a strong decade for world equities. It is chosen because it can be executed, costs almost nothing, and shows its risk in one number: the equity share.
 
 ### 5.2 Bear / Base / Bull: €100 a month for 36 months (€3,600 contributed)
 
@@ -141,13 +142,13 @@ The figures cover 114 rolling windows with start months from July 2014 to Decemb
 
 | Plan | Bear | Base | Bull | Worst window (start) | Median IRR | Windows trailing the Livret A |
 |---|---:|---:|---:|---:|---:|---:|
-| Current engine lines, no fees | €3,734 | €3,985 | €4,172 | €3,639 (Apr 2015) | +7.1% | 1% |
-| Current engine lines, CTO orders at €1 | €3,577 | €3,817 | €3,996 | €3,485 (Apr 2015) | +4.1% | 25% |
-| Current engine lines, CTO orders at €1.99 | €3,429 | €3,659 | €3,831 | €3,341 (Apr 2015) | +1.1% | 55% |
-| 50/40/10 World / Livret A / gold | €3,801 | €4,004 | €4,311 | €3,592 (Apr 2017) | +7.4% | 1% |
-| 60/30/10 | €3,829 | €4,061 | €4,411 | €3,563 (Apr 2017) | +8.4% | 1% |
-| 70/20/10 | €3,860 | €4,113 | €4,513 | €3,531 (Apr 2017) | +9.3% | 1% |
-| 75/25 World / Livret A | €3,831 | €4,098 | €4,465 | €3,436 (Apr 2017) | +9.1% | 1% |
+| Current engine lines, no fees | €3,736 | €3,984 | €4,167 | €3,636 (Apr 2015) | +7.1% | 1% |
+| Current engine lines, CTO orders at €1 | €3,578 | €3,816 | €3,991 | €3,482 (Apr 2015) | +4.0% | 22% |
+| Current engine lines, CTO orders at €1.99 | €3,430 | €3,658 | €3,826 | €3,338 (Apr 2015) | +1.1% | 55% |
+| 50/40/10 World / Livret A / gold | €3,805 | €3,993 | €4,314 | €3,667 (Apr 2017) | +7.2% | 0% |
+| 60/30/10 | €3,836 | €4,054 | €4,408 | €3,653 (Apr 2017) | +8.3% | 0% |
+| 70/20/10 | €3,867 | €4,113 | €4,518 | €3,637 (Apr 2017) | +9.3% | 1% |
+| 75/25 World / Livret A | €3,828 | €4,082 | €4,469 | €3,543 (Apr 2017) | +8.8% | 1% |
 | 100% Livret A (historical rates) | €3,629 | €3,640 | €3,752 | €3,628 (Feb 2019) | +0.8% | — |
 
 **Forward hurdles.** These are what the same €3,600 earns over the next 36 months at today's rates. They are arithmetic, not backtests.
@@ -159,7 +160,7 @@ The figures cover 114 rolling windows with start months from July 2014 to Decemb
 | Fonds euros at 2.6%, net of 17.2% social charges | €3,714 |
 | 10-year OAT bought monthly at 4.44% and held, coupons after the 31.4% PFU (price moves ignored) | €3,762 |
 
-**Reading.** Before fees, the engine's lines clear every hurdle in most windows. With realistic fees at €1.99 per CTO order, the historical median of €3,659 would sit below every one of today's low-risk hurdles, even the Livret A at 1.7%. That is equity risk taken for no expected reward.
+**Reading.** Before fees, the engine's lines clear every hurdle in most windows. With realistic fees at €1.99 per CTO order, the historical median of €3,658 would sit below every one of today's low-risk hurdles, even the Livret A at 1.7%. That is equity risk taken for no expected reward.
 
 ### 5.3 Shock scenarios on a €10,000 portfolio
 
@@ -175,7 +176,7 @@ The figures cover 114 rolling windows with start months from July 2014 to Decemb
   - Equities: World and S&P 500 −45%; Stoxx Europe 600 −50%; Euro Stoxx Select Dividend −60%; water −45%; healthcare −30%; min-vol −30% to −35%; infrastructure −35%; European real estate −55%.
   - Bonds: EUR IG corporates −5%; euro government 1–3Y +4%, 7–10Y +8%, 25+Y +10%.
   - Gold +20%; Livret A +2%.
-  - Calibration, 1 Jan 2008 to 9 Mar 2009: Stoxx Europe 600 (EXSA) −53.3%; Euro Stoxx Select Dividend 30 (EXSG) −66.4%; water (WAT) −45.8%; Europe healthcare (EXV4) −29.3%; euro government 1–3Y +2.5%, 7–10Y +8.1%, 15–30Y +2.3%.
+  - Calibration, 2 Jan 2008 to 9 Mar 2009: Stoxx Europe 600 (EXSA) −55.4%; Euro Stoxx Select Dividend 30 (EXSG) −68.5%; water (WAT) −47.2%; Europe healthcare (EXV4) −28.9%; euro government 1–3Y +2.6%, 7–10Y +8.7%, 15–30Y +2.4%.
 - **2027 stagflation and French-spread stress** (energy-led inflation, higher policy rates, wider OAT–Bund spread).
   - Equities: World −25%; S&P 500 −27%; Stoxx Europe 600 −30%; Select Dividend −30%; water −22%; healthcare −15%; min-vol −15% to −18%; infrastructure −15%; European real estate −30%.
   - Bonds: EUR IG corporates −8%; euro government 1–3Y −1%, 7–10Y −8%, 25+Y −22%.
@@ -220,7 +221,7 @@ The figures cover 114 rolling windows with start months from July 2014 to Decemb
   - every item starts at a score of 0.12;
   - an ECB hearing with Christine Lagarde scored 0.95 ("critical");
   - 11 of the 109 stored titles match keywords by accident.
-- **(c) loses money.** Tested on MSCI World from 2014 to 2026, it finished 0.25% behind investing on day one, with 249 orders instead of 147. Vanguard (2023) found that investing at once beat cost averaging about two-thirds of the time.
+- **(c) loses money.** Tested on MSCI World from 2014 to 2026, it finished 0.23% behind investing on day one, with 243 orders instead of 147. Vanguard (2023) found that investing at once beat cost averaging about two-thirds of the time.
 - **(d) is pro-cyclical** (§6.2).
 
 **US-centric assumptions flagged.**
@@ -239,24 +240,24 @@ The figures cover 114 rolling windows with start months from July 2014 to Decemb
   | Month | Monthly ask |
   |---|---:|
   | Jul 2014 | €100 |
-  | Jan 2019 | €223 |
-  | Jul 2020 | €595 |
-  | Jan 2022 | €1,450 |
-  | Jul 2023 | €2,083 |
-  | Jan 2025 | €6,691 |
-  | Jul 2026 | €11,645 |
-  | Nov 2026 | €15,586 |
+  | Jan 2019 | €222 |
+  | Jul 2020 | €606 |
+  | Jan 2022 | €1,483 |
+  | Jul 2023 | €2,195 |
+  | Jan 2025 | €7,038 |
+  | Jul 2026 | €12,098 |
+  | Nov 2026 | €15,783 |
 
-  That totals €341,783 against €14,900 for the plan as stated. This is pro-cyclical sizing, the household equivalent of a margin loan that grows with prices. No saver can fund it, and the first unfunded month breaks the discipline the plan exists to enforce.
-- **The documented intent is also flawed.** Applying 25% to the *month's* gain, together with Hold & Protect, adds €4,692 of contributions over the period (€19,592 against €14,900) for the same money-weighted return (7.52% vs 7.51%). Across 36-month windows it *lowers* the median annual return from 7.2% to 6.4%.
-- **Hold & Protect is pro-cyclical.** It sets the reserve to 60% when P&L is zero or negative (`manager.py:569`). A fall in prices is when a monthly saver's euros buy the most units. Cutting risk purchases from 80% to 40% of the budget at those moments cost 0.95–1.31 points a year in the 2021–22 cohorts:
+  That totals €354,006 against €14,900 for the plan as stated. This is pro-cyclical sizing, the household equivalent of a margin loan that grows with prices. No saver can fund it, and the first unfunded month breaks the discipline the plan exists to enforce.
+- **The documented intent is also flawed.** Applying 25% to the *month's* gain, together with Hold & Protect, adds €4,732 of contributions over the period (€19,632 against €14,900) for the same money-weighted return (7.46% vs 7.47%). Across 36-month windows it *lowers* the median annual return from 7.1% to 6.4%.
+- **Hold & Protect is pro-cyclical.** It sets the reserve to 60% when P&L is zero or negative (`manager.py:569`). A fall in prices is when a monthly saver's euros buy the most units. Cutting risk purchases from 80% to 40% of the budget at those moments cost 1.03–1.27 points a year in the 2021–22 cohorts:
 
   | 36-month window start | Months in Hold & Protect | App IRR | Constant-plan IRR |
   |---|---:|---:|---:|
-  | Jul 2021 | 8 | 8.04% | 9.16% |
-  | Oct 2021 | 10 | 8.35% | 9.36% |
-  | Jan 2022 | 9 | 7.65% | 8.60% |
-  | Apr 2022 | 8 | 7.06% | 8.37% |
+  | Jul 2021 | 8 | 8.22% | 9.25% |
+  | Oct 2021 | 11 | 8.02% | 9.29% |
+  | Jan 2022 | 9 | 7.71% | 8.87% |
+  | Apr 2022 | 9 | 6.68% | 7.80% |
 
 - **The position cap never binds.** It is computed as max(40% of NAV, 45% of the month's budget) (`manager.py:594`), so on a young portfolio the 45%-of-budget term always wins.
 - **Household debt sizing.** Any consumer or revolving credit that costs more than the plan's expected return (indicatively ~5% APR, a rule of thumb) should be repaid before buying risk assets.
@@ -274,28 +275,28 @@ Instrument behaviour, June 2014 to November 2026 (monthly total returns in euros
 
 | Line (engine role) | CAGR | Volatility | Max drawdown | 2022 | Correlation with MSCI World, full period | Correlation, 2022 |
 |---|---:|---:|---:|---:|---:|---:|
-| MTA euro gov 1–3Y (bonds) | +0.5% | 1.2% | −6.0% | −4.3% | +0.17 | +0.34 |
-| MTD euro gov 7–10Y (intended bond line) | +0.8% | 5.9% | −22.1% | −19.2% | +0.25 | +0.47 |
-| MTH euro gov 25+Y (actual ticker; proxy history) | +0.2% | 12.6% | −42.0% | −34.3% | +0.28 | +0.53 |
-| IEAC EUR IG corporates | +1.3% | 4.6% | −16.0% | −13.6% | +0.57 | +0.67 |
-| HLT Europe healthcare ("stable") | +7.6% | 14.2% | −21.7% | −6.3% | +0.59 | +0.72 |
-| World min vol ("stable", as labelled) | +9.8% | 10.8% | −18.3% | −4.3% | +0.78 | +0.87 |
-| EUN0 Europe min vol (actual ticker) | +7.7% | 11.5% | −19.2% | −13.2% | +0.73 | +0.83 |
-| Euro Stoxx Select Dividend 30 ("stable", as labelled) | +7.3% | 16.5% | −39.3% | −13.5% | +0.68 | +0.66 |
-| WAT water ("stable") | +10.7% | 15.3% | −24.5% | −16.7% | +0.81 | +0.95 |
-| ESE S&P 500 in EUR (stocks) | +15.2% | 14.7% | −21.3% | −14.1% | +0.98 | +0.99 |
-| CW8 MSCI World (reference) | +12.2% | 13.6% | −22.0% | −13.7% | 1.00 | 1.00 |
-| IQQI global infrastructure (real assets) | +7.9% | 12.9% | −22.6% | −0.4% | +0.65 | +0.79 |
-| PMEH European real estate (real assets) | +1.9% | 18.7% | −43.1% | −36.4% | +0.62 | +0.84 |
-| 4GLD gold (commodities) | +10.9% | 14.0% | −25.0% | +7.1% | −0.01 | −0.15 |
+| MTA euro gov 1–3Y (bonds) | +0.5% | 1.2% | −5.8% | −4.3% | +0.22 | +0.55 |
+| MTD euro gov 7–10Y (intended bond line) | +0.9% | 5.7% | −22.0% | −19.2% | +0.31 | +0.67 |
+| MTH euro gov 25+Y (actual ticker; proxy history) | +0.3% | 12.0% | −42.2% | −34.3% | +0.34 | +0.69 |
+| IEAC EUR IG corporates | +1.3% | 4.5% | −16.1% | −13.6% | +0.58 | +0.71 |
+| HLT Europe healthcare ("stable") | +7.5% | 13.8% | −19.9% | −6.3% | +0.61 | +0.76 |
+| World min vol ("stable", as labelled) | +9.8% | 10.2% | −15.1% | −4.3% | +0.75 | +0.93 |
+| EUN0 Europe min vol (actual ticker) | +7.6% | 11.1% | −18.8% | −13.2% | +0.73 | +0.84 |
+| Euro Stoxx Select Dividend 30 ("stable", as labelled) | +7.2% | 15.9% | −36.3% | −13.5% | +0.65 | +0.59 |
+| WAT water ("stable") | +10.6% | 14.0% | −20.4% | −16.7% | +0.81 | +0.96 |
+| ESE S&P 500 in EUR (stocks) | +15.1% | 14.1% | −17.6% | −14.1% | +0.98 | +0.99 |
+| CW8 MSCI World (reference) | +12.1% | 12.8% | −18.6% | −13.7% | 1.00 | 1.00 |
+| IQQI global infrastructure (real assets) | +7.8% | 12.2% | −19.1% | −0.4% | +0.63 | +0.87 |
+| PMEH European real estate (real assets) | +1.9% | 18.7% | −43.0% | −36.4% | +0.60 | +0.79 |
+| 4GLD gold (commodities) | +10.9% | 14.0% | −24.5% | +7.1% | −0.02 | +0.05 |
 | Livret A | +1.3% | 0.3% | 0.0% | +1.4% | — | — |
 
 **Findings.**
 
-- **In an inflation shock, the "bonds_cash" pillar stops being cash.** Its correlation with equities rose to between +0.34 and +0.67 in 2022, and the 7–10Y line lost 19.2%. The 25+Y fund the engine actually buys lost about a third. The 2026 regime (HICP 3.7%, the ECB hiking, a French spread of 124–130 bp) follows the 2022 template.
-- **The "stable equities" pillar is equity.** Its 2022 correlations ran from +0.72 to +0.95. From January 2008 to March 2009, Euro Stoxx Select Dividend 30 lost 66.4%, water 45.8% and Europe healthcare 29.3%.
-- **Gold was the only true diversifier.** It is the only line with a negative 2022 correlation, and it explains about one point of the default mix's 6.9% CAGR (5.9% without gold). Any backtested mix holding 10% gold is flattered by a decade in which gold returned 10.9% a year.
-- **Spreading across more catalogue lines adds risk.** Catalogue-wide pillars, including the 25+Y fund and real estate, lost 9.2% in 2022 against 4.1% for the default lines, with a −12.4% maximum drawdown.
+- **In an inflation shock, the "bonds_cash" pillar stops being cash.** Its correlation with equities rose to between +0.55 and +0.71 in 2022, and the 7–10Y line lost 19.2%. The 25+Y fund the engine actually buys lost about a third. The 2026 regime (HICP 3.7%, the ECB hiking, a French spread of 124–130 bp) follows the 2022 template.
+- **The "stable equities" pillar is equity.** Its 2022 correlations ran from +0.59 to +0.96. From January 2008 to March 2009, Euro Stoxx Select Dividend 30 lost 68.5%, water 47.2% and Europe healthcare 28.9%.
+- **Gold was the only true diversifier.** It is the only line uncorrelated with equities, in 2022 (+0.05) as over the whole period (−0.02), and it explains about one point of the default mix's 6.9% CAGR (5.9% without gold). Any backtested mix holding 10% gold is flattered by a decade in which gold returned 10.9% a year.
+- **Spreading across more catalogue lines adds risk.** Catalogue-wide pillars, including the 25+Y fund and real estate, lost 9.2% in 2022 against 4.1% for the default lines, with a −11.0% maximum drawdown.
 - **Euro stress results are in §5.3.** On €10,000, the current lines lose €428 in a 2022 replay, €1,505 in a GFC-style crash and €810 in a 2027 stagflation and French-spread stress.
 
 **Verdict.**
@@ -314,8 +315,8 @@ Instrument behaviour, June 2014 to November 2026 (monthly total returns in euros
 - **Costs.**
   - PEA brokerage is legally capped at 0.5% of the order (€0.23 a month here).
   - The four monthly CTO orders cost €1–€1.99 each, which is €4.22–€8.19 a month, or 5.3–10.2% of the €80 invested.
-  - Over 2014–2026 this cuts the money-weighted return from 7.23% to 6.57% or 5.93%.
-- **Data integrity.** Catalogue reference prices are wrong by factors of 0.76 to 25.6. The engine falls back to them silently when offline, and the AI coach quotes them.
+  - Over 2014–2026 this cuts the money-weighted return from 7.18% to 6.52% or 5.87%.
+- **Data integrity.** Nine of the 14 market-priced lines carry a reference price more than 20% away from the 8 December close. Four hold another fund's or share class's price (ratios 1.8 to 25.6) and five are stale (ratios 0.73 to 0.79). The engine falls back to these prices silently when offline, and the AI coach quotes them.
 
   | Symbol | Catalogue reference price | Close on 8 Dec 2026 | Ratio |
   |---|---:|---:|---:|
@@ -323,8 +324,11 @@ Instrument behaviour, June 2014 to November 2026 (monthly total returns in euros
   | CSH2.PA | €1,054.20 | €110.70 | 9.5× |
   | MTH.PA | €166.40 (the 7–10Y fund's price; MTD is €167.80) | €71.60 | 2.3× |
   | SEL.PA | €42.10 | €23.44 | 1.8× |
+  | 4GLD.DE | €81.20 | €111.86 | 0.73× |
   | MEUD.PA | €246.80 | €325.95 | 0.76× |
   | EUN0.DE | €62.40 | €81.63 | 0.76× |
+  | CW8.PA | €532.50 | €698.83 | 0.76× |
+  | ESE.PA | €26.85 | €33.99 | 0.79× |
 
 - **BFR equivalent: liquidity.**
   - The engine's reserve sleeve (20%, rising to 60%) mixes emergency money with investment money and feeds the P&L and stance logic.
@@ -375,12 +379,12 @@ Instrument behaviour, June 2014 to November 2026 (monthly total returns in euros
 
 | Mix | Lines | Orders a month at €100 | CAGR | Volatility | Max drawdown | 2022 |
 |---|---:|---:|---:|---:|---:|---:|
-| Current engine default lines | 6 | 10 | +6.9% | 6.5% | −8.0% | −4.1% |
-| Catalogue-wide pillars | 14 | — | +6.4% | 7.1% | −12.4% | −9.2% |
-| 50/40/10 World / Livret A / gold | 3 | 1 | +7.8% | 6.9% | −11.2% | −5.5% |
-| 60/30/10 | 3 | 1 | +8.9% | 8.3% | −13.4% | −7.1% |
-| 70/20/10 | 3 | 1 | +10.0% | 9.6% | −15.5% | −8.6% |
-| 75/25 World / Livret A | 2 | 1 | +9.5% | 10.2% | −16.7% | −9.9% |
+| Current engine default lines | 6 | 10 | +6.9% | 6.3% | −6.9% | −4.1% |
+| Catalogue-wide pillars | 14 | — | +6.4% | 6.8% | −11.0% | −9.2% |
+| 50/40/10 World / Livret A / gold | 3 | 1 | +7.8% | 6.5% | −9.3% | −5.6% |
+| 60/30/10 | 3 | 1 | +8.9% | 7.8% | −11.1% | −7.1% |
+| 70/20/10 | 3 | 1 | +10.0% | 9.1% | −13.0% | −8.6% |
+| 75/25 World / Livret A | 2 | 1 | +9.4% | 9.6% | −14.1% | −9.9% |
 
 **Reading.**
 
@@ -389,7 +393,7 @@ Instrument behaviour, June 2014 to November 2026 (monthly total returns in euros
   - €4.22–€8.19 a month in order costs;
   - three mislabelled lines;
   - two PEA-eligibility errors;
-  - six wrong reference prices;
+  - nine reference prices more than 20% off the market;
   - a unit test that encodes a mislabel.
 - The one real synergy is educational: a coach that explains French wrappers is valuable, but only if its content is correct.
 
@@ -430,13 +434,13 @@ Hurdles for €100 a month over the next 36 months (€3,600 contributed), compu
 | Fonds euros at 2.6%, net of 17.2% social charges | €3,714 |
 | 10-year OAT bought monthly at 4.44% and held, coupons after 31.4% PFU, price moves ignored | €3,762 |
 
-For the equity reference, the 75/25 World / Livret A mix had a historical median of €4,098 and a worst window of €3,436.
+For the equity reference, the 75/25 World / Livret A mix had a historical median of €4,082 and a worst window of €3,543.
 
 | # | Failure mode | Mechanism | Likelihood if unfixed | € impact (€100 a month, 36 months) | Early warning | Pre-commitment |
 |---|---|---|---|---|---|---|
 | 1 | Contribution blow-up, then abandonment | Gain top-ups and the phantom demo portfolio demand more than income | High | A €10,000 paper gain asks €2,600 a month; once the plan is abandoned, the hurdle is missed by default | Monthly ask above 1.5× base | Fix A1–A2; cap the budget; confirm anything above base |
-| 2 | Fee and execution drag | 10 orders a month, CTO fees, unfillable tranches | Near-certain | Median €3,659–€3,817 against €3,985 before fees; at €1.99 per CTO order, 55% of windows trail the Livret A and the median falls below every hurdle above | Fees above 1% of the monthly flow | One order a month; one CTO order a year |
-| 3 | Correlated drawdown in a stagflation and French-spread shock | Bond, dividend and real-estate lines fall with equities; Hold & Protect cuts buying at the bottom | Medium, and the regime is already present | −€810 to −€1,197 per €10,000; −0.95 to −1.31 points of IRR in 2022-type cohorts | OAT–Bund spread above 175 bp; HICP above 4% | Cash-like defensive sleeve; keep buying through drawdowns |
+| 2 | Fee and execution drag | 10 orders a month, CTO fees, unfillable tranches | Near-certain | Median €3,658–€3,816 against €3,984 before fees; at €1.99 per CTO order, 55% of windows trail the Livret A and the median falls below every hurdle above | Fees above 1% of the monthly flow | One order a month; one CTO order a year |
+| 3 | Correlated drawdown in a stagflation and French-spread shock | Bond, dividend and real-estate lines fall with equities; Hold & Protect cuts buying at the bottom | Medium, and the regime is already present | −€810 to −€1,197 per €10,000; −1.03 to −1.27 points of IRR in 2022-type cohorts | OAT–Bund spread above 175 bp; HICP above 4% | Cash-like defensive sleeve; keep buying through drawdowns |
 | 4 | Tax or compliance accident | Ineligible fund routed to the PEA; US ETF suggested; outdated tax rates in advice | Medium | Rejected orders at best; at worst a PEA irregularity that risks closure **[verify with broker and BOFiP]** | Any order outside the ISIN whitelist | ISIN whitelist; tax table updated each year |
 | 5 | Behavioural failure | 18% of headlines trigger alerts and 6% are "critical"; tactical trades; selling after a fall | Medium–high | The most active traders lagged the market by 6.5 points a year (Barber & Odean); selling at a GFC-style trough locks in −€1,505 to −€3,325 per €10,000 | Any trade outside the monthly order; more than 4 alerts a month | Signed IPS; tactical sleeve off; weekly digest only |
 
@@ -542,7 +546,7 @@ For the equity reference, the 75/25 World / Livret A mix had a historical median
 | 3.3 | No default wrapper; ISIN whitelist; tests (A3–A4) | Unknown symbols rejected | Fail |
 | 3.4 | Catalogue corrected, plus price sanity test (A5–A8) | 0 mislabels; prices within ±20% of the last close | Fail |
 | 3.5 | Stale-price guard plus test (A9) | No order sizing on prices older than one trading day | Fail |
-| 3.6 | Replay of the €100 plan over 2014–2026 | Contributions equal €14,900 exactly | Fail: €341,783 |
+| 3.6 | Replay of the €100 plan over 2014–2026 | Contributions equal €14,900 exactly | Fail: €354,006 |
 
 ### Gate 4: Behavioural and social proofs
 
@@ -574,18 +578,18 @@ For the equity reference, the 75/25 World / Livret A mix had a historical median
 
 | ID | Priority | Location | Defect | € impact | Fix | Regression test |
 |---|---|---|---|---|---|---|
-| A1 | P0 | `portfolio/manager.py:533`, `554` | 25% of cumulative unrealised P&L added to the budget every month | €100 becomes €2,600 a month at a €10,000 gain; €341,783 vs €14,900 over 2014–2026 | Reinvest realised income or the net gain since the last allocation; cap at 1.5× base | A constant gain over 3 months gives a constant budget |
+| A1 | P0 | `portfolio/manager.py:533`, `554` | 25% of cumulative unrealised P&L added to the budget every month | €100 becomes €2,600 a month at a €10,000 gain; €354,006 vs €14,900 over 2014–2026 | Reinvest realised income or the net gain since the last allocation; cap at 1.5× base | A constant gain over 3 months gives a constant budget |
 | A2 | P0 | `db.py:372–373` | Demo holdings re-seeded whenever the holdings table is empty | Phantom €16,532.90 portfolio; budget €425.60 | Seed only at first install, behind a demo flag | Start Fresh, then restart: 0 holdings, stance FIRST_START |
 | A3 | P0 | `portfolio/manager.py:682` | Unheld tactical symbols default to "PEA" | Gold ETC, MTA and VOO routed to the PEA | Wrapper taken from the catalogue; unknown symbols rejected | VOO is rejected |
 | A4 | P0 | `market/catalog.py:75`, `203` | CSH2.PA and MEUD.PA flagged PEA | Ineligible orders | PEA flag from verified ISIN data | Every PEA line is in the eligibility file |
 | A5 | P0 | `market/catalog.py:108`; test at line 159 | MTH.PA labelled 7–10Y, stability "High"; it is the 25+Y fund (LU1686832194) | 2022: −34.3% (proxy) vs −19.2% for 7–10Y | Switch to MTD.PA (7–10Y) or relabel as long duration; fix the test | Label, ISIN and duration agree |
 | A6 | P1 | `market/catalog.py:141` | EUN0.DE described as World min vol; it is Europe min vol (IE00B86MWN23); World is IQQ0.DE | 2022: −13.2% vs −4.3% | Correct the ticker or the label | Label and ISIN agree |
 | A7 | P1 | `market/catalog.py:156` | SEL.PA described as Euro Stoxx Select Dividend 30; it tracks Stoxx Europe Select Dividend 30 | Wrong exposure; reference price €42.10 vs €23.44 | Correct the name and price | Label and ISIN agree |
-| A8 | P1 | `market/catalog.py:265` and others | Reference prices wrong: PMEH €328 vs €12.81; CSH2 €1,054.20 vs €110.70; MTH €166.40 vs €71.60 | Unit counts off by up to 25× | Price sanity check against the last close | Prices within ±20% |
+| A8 | P1 | `market/catalog.py:265` and others | 9 of 14 reference prices more than 20% off: PMEH €328 vs €12.81; CSH2 €1,054.20 vs €110.70; MTH €166.40 vs €71.60; SEL; five more stale by 21–27% (4GLD, MEUD, EUN0, CW8, ESE) | Unit counts off by up to 25× | Price sanity check against the last close | Prices within ±20% |
 | A9 | P1 | `market/market_data.py` (fallback) | Silent fallback to stored prices when offline | Orders sized on wrong prices | Staleness flag; refuse to size orders | Offline: no orders |
-| A10 | P1 | `portfolio/manager.py:569` | Hold & Protect: reserve set to max(reserve, 60%) after losses | −0.95 to −1.31 points of IRR in 2022 cohorts | Remove; use rebalancing bands | A loss month uses the same split as a gain month |
+| A10 | P1 | `portfolio/manager.py:569` | Hold & Protect: reserve set to max(reserve, 60%) after losses | −1.03 to −1.27 points of IRR in 2022 cohorts | Remove; use rebalancing bands | A loss month uses the same split as a gain month |
 | A11 | P1 | `portfolio/manager.py:594` | Position cap = max(40% of NAV, 45% of budget) | The cap never binds early on | Use min(); apply after the trade | A single line stays at or under the cap |
-| A12 | P1 | `portfolio/manager.py:669`, `758` | Tranche split (0.30–0.35 on WAIT, 0.5 otherwise) | +69% orders; −0.25% | One order per line | One order per line per month |
+| A12 | P1 | `portfolio/manager.py:669`, `758` | Tranche split (0.30–0.35 on WAIT, 0.5 otherwise) | +65% orders; −0.23% | One order per line | One order per line per month |
 | A13 | P1 | `rag/seed_data.py:21`, `61`, `77`, `96`, `187` | US ETFs (SGOV, BIL, VOO, QQQ, IEF, GLD) recommended | Not purchasable under PRIIPs | UCITS equivalents | Content check: no US ISINs |
 | A14 | P1 | `rag/seed_data.py:221`, `229` | "30% flat tax", "17.2% social charges" | Wrong after-tax comparisons | 31.4% / 18.6% / 17.2%, with effective dates | Tax table check |
 | A15 | P2 | `ingestion/rss.py:123`, `143`; `config.py:59` | 0.12 base score; substring keyword matching; notify at 0.55 | 18% of items notify; false positives | Word-boundary matching, source weights, FR/EU feeds; weekly digest | "peaks" does not match "PEA" |
@@ -596,7 +600,7 @@ For the equity reference, the 75/25 World / Livret A mix had a historical median
 ## Appendix B — Methodology and limitations
 
 - **Data.**
-  - Monthly total returns in euros from Yahoo Finance adjusted closes.
+  - Monthly total returns in euros from Yahoo Finance adjusted closes, downloaded on 8 December 2026. Each close is dated by its exchange-local trading day, and a month's value is its last close.
   - Instrument statistics cover June 2014 to November 2026; static mixes and DCA replays cover July 2014 to November 2026 (149 months).
   - The Livret A uses its official rate path, applied monthly.
 - **Proxies.** Longer histories stand in for the following lines:
@@ -611,17 +615,26 @@ For the equity reference, the 75/25 World / Livret A mix had a historical median
   - Two simulators are used:
     - engine-faithful: the reserve is fixed at 20% of each contribution and the core fills underweights;
     - target-steering: every sleeve, including the Livret A, steers to target without selling.
-  - The same pillars give 7.51% and 7.23% full-period IRR respectively. The difference comes from method, not substance, so every comparison stays within one simulator.
+  - The same pillars give 7.47% and 7.18% full-period IRR respectively. The difference comes from method, not substance, so every comparison stays within one simulator.
 - **Fees.** PEA brokerage at the 0.5% legal cap; CTO orders at €1 or €1.99; assurance-vie and Livret transfers free; fund TERs embedded in prices. Exit taxes are not modelled.
 - **Timing test.** CW8 daily closes, investing on the first trading day of each month; WAIT and DCA tranches complete 10 trading days later.
 - **Stress tests.** Judgemental shocks, listed in §5.3; they are not forecasts.
 - **Hindsight.**
-  - 2014–2026 had strong world equities (CW8 +12.2% a year) and an exceptional gold run (+10.9% a year).
+  - 2014–2026 had strong world equities (CW8 +12.1% a year) and an exceptional gold run (+10.9% a year).
   - The only joint bond–equity drawdown in the sample is 2022.
   - Removing gold cuts the default mix's CAGR from 6.9% to 5.9%.
-- **Engine checks.** Run on a copy of the live database; no production data or code was modified.
+- **Engine checks.** Run on a copy of the live database; `engine_checks.py` reproduces them on a throwaway database. No production data or code was modified.
 - **RSS statistics.** The 109 items stored in the live database on 8 December 2026.
 - **Sources not used.** Bpifrance and Xerfi publications were not needed for a retail strategy. Appendix C relies on Argos, Banque de France, Altares and legal sources instead.
+- **Revision 2 (8 December 2026).**
+  - The first version dated every Yahoo close one day early: the files stamp each close at local midnight, and converting the stamps to UTC moved them to the previous day. In months whose first day was a trading day, the month-end value was the next month's first close (for example, 1 April 2020 instead of 31 March 2020).
+  - All backtest figures were recomputed with exchange-local dates. The largest changes:
+    - the gain-reinvestment replay asks €354,006 (was €341,783) and peaks at €15,783 (was €15,586);
+    - equity and mixed-portfolio maximum drawdowns are up to 4 points smaller;
+    - bond–equity correlations in 2022 are higher (+0.55 to +0.71), and gold's is +0.05 (was −0.15);
+    - Hold & Protect costs 1.03–1.27 points a year (was 0.95–1.31).
+  - The reference-price check now covers every catalogue line: nine lines, not six, are more than 20% off the market.
+  - The verdict, the recommendation, the shock scenarios and every gate are unchanged.
 
 ## Appendix C — Business-holding benchmarks
 
@@ -721,4 +734,4 @@ All accessed on 8 December 2026. Publication dates are given where known.
 ### Code and analysis evidence
 
 - The repository files and line numbers cited in Appendix A.
-- Engine replays, backtests and stress tables were produced with standalone analysis scripts run against a copy of the live database and Yahoo Finance price histories. They are available on request.
+- Engine replays, backtests and stress tables can be reproduced with the scripts in `research/strategy_audit_2026_12/` in this repository. Its README maps each script to the sections of this memo.

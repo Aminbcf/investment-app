@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CURRENT, GFC_SHOCK, STAGFLATION_2027, build_returns, data_dir, dca_static,  # noqa: E402
-                    full_period, init_script, shock_pnl)
+from common import (CURRENT, CW8, GFC_SHOCK, GOLD, LIVRET_A, MTA, STAGFLATION_2027,  # noqa: E402
+                    build_returns, data_dir, dca_static, full_period, init_script, shock_pnl)
 
 import numpy as np  # noqa: E402
 
@@ -27,10 +27,10 @@ def stats(r):
 
 MIX = {
     "Current pillars (default lines)": CURRENT,
-    "Balanced-simple 50/40/10 (World / Livret A / gold)": {"CW8 (MSCI World)": 50, "Livret A": 40, "4GLD (Gold in EUR)": 10},
-    "Balanced-simple 60/30/10": {"CW8 (MSCI World)": 60, "Livret A": 30, "4GLD (Gold in EUR)": 10},
+    "Balanced-simple 50/40/10 (World / Livret A / gold)": {CW8: 50, LIVRET_A: 40, GOLD: 10},
+    "Balanced-simple 60/30/10": {CW8: 60, LIVRET_A: 30, GOLD: 10},
     "Balanced-simple 50/25/15/10 (World / Livret A / gov 1-3Y / gold)": {
-        "CW8 (MSCI World)": 50, "Livret A": 25, "MTA (Euro gov 1-3Y)": 15, "4GLD (Gold in EUR)": 10},
+        CW8: 50, LIVRET_A: 25, MTA: 15, GOLD: 10},
 }
 print("| Mix | CAGR (static) | Vol | Max DD | 2022 | DCA IRR EUR 100/m | 36m windows: median IRR | 36m worst IRR | GFC-style on EUR 10k | 2027 stress on EUR 10k |")
 print("|---|---|---|---|---|---|---|---|---|---|")

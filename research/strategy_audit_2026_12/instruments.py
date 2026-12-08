@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import INSTR, build_returns, data_dir, init_script  # noqa: E402
+from common import (CATALOGUE_SPREAD, CURRENT, CW8, INSTR, LIVRET_A, LIVRET_ONLY, MTA,  # noqa: E402
+                    build_returns, data_dir, init_script)
 
 import numpy as np  # noqa: E402
 
@@ -30,9 +31,9 @@ def stats(r):
 print("## A. Instrument risk, Jun-2014..Nov-2026, monthly total return in EUR (Yahoo adjusted closes)")
 print("| Instrument | CAGR | Vol (ann.) | Max DD (monthly) | 2022 | Worst 12m | 2026 YTD (to 8 Dec) |")
 print("|---|---|---|---|---|---|---|")
-for k in list(INSTR) + ["Livret A"]:
+for k in list(INSTR) + [LIVRET_A]:
     ann, vol, dd, y22, w12 = stats(R[k])
-    if k == "Livret A":
+    if k == LIVRET_A:
         ytd = "≈1.4%"
     else:
         s = daily[k]
@@ -46,9 +47,9 @@ print("|---|---|---|---|")
 for k in INSTR:
     if k.startswith("CW8"):
         continue
-    c_all = R[k].corr(R["CW8 (MSCI World)"])
-    c22 = R[k].loc["2022"].corr(R["CW8 (MSCI World)"].loc["2022"])
-    c26 = R[k].loc["2026"].corr(R["CW8 (MSCI World)"].loc["2026"])
+    c_all = R[k].corr(R[CW8])
+    c22 = R[k].loc["2022"].corr(R[CW8].loc["2022"])
+    c26 = R[k].loc["2026"].corr(R[CW8].loc["2026"])
     print(f"| {k} | {c_all:+.2f} | {c22:+.2f} | {c26:+.2f} |")
 
 
@@ -59,20 +60,13 @@ def mix(weights):
 
 
 MIXES = {
-    "App 'balanced' as the engine buys it (default line per pillar)": {
-        "Livret A": 20, "MTA (Euro gov 1-3Y)": 20, "HLT (Europe healthcare)": 25,
-        "ESE (S&P 500 in EUR)": 20, "IQQI (Global infra)": 5, "4GLD (Gold in EUR)": 10},
-    "App 'balanced', pillars spread over all catalog lines (MTH=25+Y)": {
-        "Livret A": 20, "MTA (Euro gov 1-3Y)": 20 / 3, "MTH (Euro gov 25+Y, actual ticker)": 20 / 3,
-        "IEAC (EUR IG corp)": 20 / 3, "EUN0 (Europe min vol, actual)": 25 / 4, "SEL (Euro Stoxx Sel Div 30)": 25 / 4,
-        "HLT (Europe healthcare)": 25 / 4, "WAT (Water)": 25 / 4, "MEUD (Stoxx Europe 600)": 20 / 3,
-        "CW8 (MSCI World)": 20 / 3, "ESE (S&P 500 in EUR)": 20 / 3, "IQQI (Global infra)": 2.5,
-        "PMEH (Europe real estate)": 2.5, "4GLD (Gold in EUR)": 10},
-    "Simple: 60% MSCI World + 40% Livret A": {"CW8 (MSCI World)": 60, "Livret A": 40},
+    "App 'balanced' as the engine buys it (default line per pillar)": CURRENT,
+    "App 'balanced', pillars spread over all catalog lines (MTH=25+Y)": CATALOGUE_SPREAD,
+    "Simple: 60% MSCI World + 40% Livret A": {CW8: 60, LIVRET_A: 40},
     "Simple: 60% MSCI World + 25% Euro gov 1-3Y + 15% Livret A": {
-        "CW8 (MSCI World)": 60, "MTA (Euro gov 1-3Y)": 25, "Livret A": 15},
-    "Simple: 80% MSCI World + 20% Livret A": {"CW8 (MSCI World)": 80, "Livret A": 20},
-    "100% Livret A": {"Livret A": 100},
+        CW8: 60, MTA: 25, LIVRET_A: 15},
+    "Simple: 80% MSCI World + 20% Livret A": {CW8: 80, LIVRET_A: 20},
+    "100% Livret A": LIVRET_ONLY,
 }
 print("\n## C. Static mixes, monthly rebalanced, Jun-2014..Nov-2026")
 print("| Mix | CAGR | Vol | Max DD | 2022 | Worst 12m |")

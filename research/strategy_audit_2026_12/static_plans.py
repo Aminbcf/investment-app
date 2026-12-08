@@ -13,8 +13,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CATALOGUE_SPREAD, CURRENT, GFC_SHOCK, LIVRET_ONLY, STAGFLATION_2027,  # noqa: E402
-                    build_returns, data_dir, dca_static, full_period, init_script, read_close)
+from common import (CATALOGUE_SPREAD, CURRENT, CW8, GFC_SHOCK, GOLD, LIVRET_A, LIVRET_ONLY,  # noqa: E402
+                    STAGFLATION_2027, build_returns, data_dir, dca_static, full_period, init_script,
+                    read_close)
 
 import numpy as np  # noqa: E402
 
@@ -24,8 +25,8 @@ R, _ = build_returns(D)
 full = full_period(R)
 
 CUR = CURRENT
-REC1 = {"CW8 (MSCI World)": 75, "Livret A": 25}
-REC2 = {"CW8 (MSCI World)": 70, "Livret A": 20, "4GLD (Gold in EUR)": 10}
+REC1 = {CW8: 75, LIVRET_A: 25}
+REC2 = {CW8: 70, LIVRET_A: 20, GOLD: 10}
 LIV = LIVRET_ONLY
 print("## L. EUR 100/month, Jul-2014..Nov-2026, flows steer to target (no selling)")
 print("| Plan | Monthly fees | Final value | IRR | Max drawdown |\n|---|---|---|---|---|")

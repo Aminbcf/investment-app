@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CURRENT, GFC_SHOCK, LIVRET_ONLY, STAGFLATION_2027, build_returns, data_dir,  # noqa: E402
-                    dca_static, full_period, init_script, shock_pnl)
+from common import (CURRENT, CW8, GFC_SHOCK, GOLD, LIVRET_A, LIVRET_ONLY, STAGFLATION_2027,  # noqa: E402
+                    build_returns, data_dir, dca_static, full_period, init_script, shock_pnl)
 
 import numpy as np  # noqa: E402
 
@@ -24,10 +24,10 @@ pea = 0.005 * 45  # PEA brokerage at the 0.5% cap on EUR 45 of monthly PEA order
 P = [("Current engine lines, no fees", CUR, 0.0),
      ("Current engine lines, CTO orders at €1", CUR, pea + 4 * 1.0),
      ("Current engine lines, CTO orders at €1.99", CUR, pea + 4 * 1.99),
-     ("50/40/10 World/Livret A/gold", {"CW8 (MSCI World)": 50, "Livret A": 40, "4GLD (Gold in EUR)": 10}, 0.0),
-     ("60/30/10", {"CW8 (MSCI World)": 60, "Livret A": 30, "4GLD (Gold in EUR)": 10}, 0.0),
-     ("70/20/10", {"CW8 (MSCI World)": 70, "Livret A": 20, "4GLD (Gold in EUR)": 10}, 0.0),
-     ("75/25 World/Livret A", {"CW8 (MSCI World)": 75, "Livret A": 25}, 0.0),
+     ("50/40/10 World/Livret A/gold", {CW8: 50, LIVRET_A: 40, GOLD: 10}, 0.0),
+     ("60/30/10", {CW8: 60, LIVRET_A: 30, GOLD: 10}, 0.0),
+     ("70/20/10", {CW8: 70, LIVRET_A: 20, GOLD: 10}, 0.0),
+     ("75/25 World/Livret A", {CW8: 75, LIVRET_A: 25}, 0.0),
      ("100% Livret A", LIVRET_ONLY, 0.0)]
 n = len(full) - 35
 liv = np.array([dca_static(full.iloc[i:i + 36], LIVRET_ONLY)[0] for i in range(n)])

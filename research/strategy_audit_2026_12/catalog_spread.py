@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import CATALOGUE_SPREAD, CURRENT, build_returns, data_dir, full_period, init_script  # noqa: E402
+from common import (CATALOGUE_SPREAD, CURRENT, GOLD, LIVRET_A, build_returns, data_dir, full_period,  # noqa: E402
+                    init_script)
 
 import numpy as np  # noqa: E402
 
@@ -15,7 +16,7 @@ init_script()
 R, _ = build_returns(data_dir())
 full = full_period(R)
 for name, w in [("catalog-wide", CATALOGUE_SPREAD), ("current default", CURRENT),
-                ("current without gold (gold->Livret A)", {**CURRENT, "4GLD (Gold in EUR)": 0, "Livret A": 30})]:
+                ("current without gold (gold->Livret A)", {**CURRENT, GOLD: 0, LIVRET_A: 30})]:
     cols = [c for c in w if w[c] > 0]
     wt = np.array([w[c] for c in cols]) / 100
     r = (R.loc[full.index, cols] * wt).sum(axis=1)

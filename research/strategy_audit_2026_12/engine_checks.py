@@ -22,6 +22,8 @@ from pathlib import Path
 from investment_agent.db import StateDatabase
 from investment_agent.portfolio.manager import PortfolioManager
 
+STANCE = "   stance:"
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 
@@ -45,13 +47,13 @@ pm = PortfolioManager(db)
 s = pm.get_portfolio_summary()
 print("   demo value", s["total_market_value"], "demo unrealized P&L", s["total_unrealized_pnl"])
 plan = pm.divide_budget()
-print("   stance:", plan.stance, "| base:", plan.base_monthly_budget, "| added from gains:",
+print(STANCE, plan.stance, "| base:", plan.base_monthly_budget, "| added from gains:",
       plan.reinvested_gain_amount, "| total budget:", plan.total_budget)
 
 print("\nB. FIRST_START with the live config (EUR 100/month, balanced)")
 pm.reset_fresh_start(monthly_budget_eur=100.0, risk_profile="balanced", reinvest_gain_pct=25.0)
 p = pm.divide_budget()
-print("   stance:", p.stance, "reserve%", p.reserve_pct, "max_single_position_pct", p.max_single_position_pct)
+print(STANCE, p.stance, "reserve%", p.reserve_pct, "max_single_position_pct", p.max_single_position_pct)
 for a in p.allocations:
     print(f"   {a.symbol:10s} {a.wrapper:16s} {a.sleeve:15s} EUR {a.allocated_amount:7.2f}  "
           f"tranche1 {a.tranche_1_now:6.2f} tranche2 {a.tranche_2_staged:6.2f}")
@@ -85,5 +87,5 @@ pm.upsert_holding("CW8.PA", "Amundi MSCI World", "stocks_etfs", quantity=100, av
                   current_price=450.0, wrapper="PEA")
 pm.update_budget_config(risk_profile="balanced")
 r = pm.divide_budget(month_key="2027-03")
-print("   stance:", r.stance, "reserve%:", r.reserve_pct, "reserve EUR:", r.reserve_amount,
+print(STANCE, r.stance, "reserve%:", r.reserve_pct, "reserve EUR:", r.reserve_amount,
       "invested EUR:", r.deployable_amount)

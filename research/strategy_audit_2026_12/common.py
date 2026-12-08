@@ -50,24 +50,42 @@ def read_close(d: Path, sym: str, clean: bool = True) -> pd.Series:
     return s
 
 
+# Return-series labels: the columns of build_returns() and the keys of every mix below.
+MTA = "MTA (Euro gov 1-3Y)"
+MTD = "MTD (Euro gov 7-10Y, intended)"
+MTH = "MTH (Euro gov 25+Y, actual ticker)"
+IEAC = "IEAC (EUR IG corp)"
+EUN0 = "EUN0 (Europe min vol, actual)"
+WORLD_MIN_VOL = "World min vol (labelled)"
+SEL = "SEL (Euro Stoxx Sel Div 30)"
+HLT = "HLT (Europe healthcare)"
+WAT = "WAT (Water)"
+MEUD = "MEUD (Stoxx Europe 600)"
+CW8 = "CW8 (MSCI World)"
+ESE = "ESE (S&P 500 in EUR)"
+IQQI = "IQQI (Global infra)"
+PMEH = "PMEH (Europe real estate)"
+GOLD = "4GLD (Gold in EUR)"
+LIVRET_A = "Livret A"
+
 # Catalogue line (or reference fund) -> Yahoo series used. Proxies stand in where
 # a line's own history starts after mid-2014 (memo, Appendix B).
 INSTR = {
-    "MTA (Euro gov 1-3Y)": "IBGS.AS",  # proxy pre-2017; MTA.PA too short for 2014 start
-    "MTD (Euro gov 7-10Y, intended)": "MTD.PA",
-    "MTH (Euro gov 25+Y, actual ticker)": "IBGL.AS",  # 15-30Y proxy, understates 25+Y duration
-    "IEAC (EUR IG corp)": "IEAC.AS",
-    "EUN0 (Europe min vol, actual)": "EUN0.DE",
-    "World min vol (labelled)": "IQQ0.DE",
-    "SEL (Euro Stoxx Sel Div 30)": "EXSG.DE",
-    "HLT (Europe healthcare)": "EXV4.DE",
-    "WAT (Water)": "WAT.PA",
-    "MEUD (Stoxx Europe 600)": "EXSA.DE",
-    "CW8 (MSCI World)": "CW8.PA",
-    "ESE (S&P 500 in EUR)": "ESE.PA",
-    "IQQI (Global infra)": "IQQI.DE",
-    "PMEH (Europe real estate)": "PMEH.PA",
-    "4GLD (Gold in EUR)": "4GLD.DE",
+    MTA: "IBGS.AS",  # proxy pre-2017; MTA.PA too short for 2014 start
+    MTD: "MTD.PA",
+    MTH: "IBGL.AS",  # 15-30Y proxy, understates 25+Y duration
+    IEAC: "IEAC.AS",
+    EUN0: "EUN0.DE",
+    WORLD_MIN_VOL: "IQQ0.DE",
+    SEL: "EXSG.DE",
+    HLT: "EXV4.DE",
+    WAT: "WAT.PA",
+    MEUD: "EXSA.DE",
+    CW8: "CW8.PA",
+    ESE: "ESE.PA",
+    IQQI: "IQQI.DE",
+    PMEH: "PMEH.PA",
+    GOLD: "4GLD.DE",
 }
 
 # Official Livret A rate path: (date the rate took effect, % a year).
@@ -96,7 +114,7 @@ def build_returns(d: Path) -> tuple[pd.DataFrame, dict[str, pd.Series]]:
     me = {k: s.resample("ME").last() for k, s in daily.items()}
     monthly = pd.DataFrame(me).loc[start:end]
     r = monthly.pct_change().dropna(how="all")
-    r["Livret A"] = [livret_a_rate(ts - pd.offsets.MonthBegin(1)) / 12 for ts in r.index]
+    r[LIVRET_A] = [livret_a_rate(ts - pd.offsets.MonthBegin(1)) / 12 for ts in r.index]
     return r, daily
 
 
@@ -124,38 +142,32 @@ def irr_monthly(flows: list[tuple[int, float]]) -> float:
 # --------------------------------------------------------------------------
 
 # The engine's balanced profile as it buys today: the default line of each pillar.
-CURRENT = {"Livret A": 20, "MTA (Euro gov 1-3Y)": 20, "HLT (Europe healthcare)": 25,
-           "ESE (S&P 500 in EUR)": 20, "IQQI (Global infra)": 5, "4GLD (Gold in EUR)": 10}
+CURRENT = {LIVRET_A: 20, MTA: 20, HLT: 25, ESE: 20, IQQI: 5, GOLD: 10}
 
 # The same pillars spread evenly over every catalogue line (MTH as the 25+Y fund it is).
 CATALOGUE_SPREAD = {
-    "Livret A": 20, "MTA (Euro gov 1-3Y)": 20 / 3, "MTH (Euro gov 25+Y, actual ticker)": 20 / 3,
-    "IEAC (EUR IG corp)": 20 / 3, "EUN0 (Europe min vol, actual)": 25 / 4,
-    "SEL (Euro Stoxx Sel Div 30)": 25 / 4, "HLT (Europe healthcare)": 25 / 4, "WAT (Water)": 25 / 4,
-    "MEUD (Stoxx Europe 600)": 20 / 3, "CW8 (MSCI World)": 20 / 3, "ESE (S&P 500 in EUR)": 20 / 3,
-    "IQQI (Global infra)": 2.5, "PMEH (Europe real estate)": 2.5, "4GLD (Gold in EUR)": 10,
+    LIVRET_A: 20,
+    MTA: 20 / 3, MTH: 20 / 3, IEAC: 20 / 3,  # bonds
+    EUN0: 25 / 4, SEL: 25 / 4, HLT: 25 / 4, WAT: 25 / 4,  # "stable" equities
+    MEUD: 20 / 3, CW8: 20 / 3, ESE: 20 / 3,  # equities
+    IQQI: 2.5, PMEH: 2.5,  # real assets
+    GOLD: 10,
 }
 
-LIVRET_ONLY = {"Livret A": 100}
+LIVRET_ONLY = {LIVRET_A: 100}
 
 # Judgemental shocks (memo §5.3), not forecasts. GFC-style: calibrated on
 # 2 Jan 2008 to 9 Mar 2009 where Yahoo data exist (static_plans.py, section N0).
 GFC_SHOCK = {
-    "Livret A": 0.02, "MTA (Euro gov 1-3Y)": 0.04, "MTD (Euro gov 7-10Y, intended)": 0.08,
-    "MTH (Euro gov 25+Y, actual ticker)": 0.10, "IEAC (EUR IG corp)": -0.05,
-    "EUN0 (Europe min vol, actual)": -0.35, "World min vol (labelled)": -0.30,
-    "SEL (Euro Stoxx Sel Div 30)": -0.60, "HLT (Europe healthcare)": -0.30, "WAT (Water)": -0.45,
-    "MEUD (Stoxx Europe 600)": -0.50, "CW8 (MSCI World)": -0.45, "ESE (S&P 500 in EUR)": -0.45,
-    "IQQI (Global infra)": -0.35, "PMEH (Europe real estate)": -0.55, "4GLD (Gold in EUR)": 0.20,
+    LIVRET_A: 0.02, MTA: 0.04, MTD: 0.08, MTH: 0.10, IEAC: -0.05,
+    EUN0: -0.35, WORLD_MIN_VOL: -0.30, SEL: -0.60, HLT: -0.30, WAT: -0.45,
+    MEUD: -0.50, CW8: -0.45, ESE: -0.45, IQQI: -0.35, PMEH: -0.55, GOLD: 0.20,
 }
 # 2027 stagflation plus a French-spread widening.
 STAGFLATION_2027 = {
-    "Livret A": 0.025, "MTA (Euro gov 1-3Y)": -0.01, "MTD (Euro gov 7-10Y, intended)": -0.08,
-    "MTH (Euro gov 25+Y, actual ticker)": -0.22, "IEAC (EUR IG corp)": -0.08,
-    "EUN0 (Europe min vol, actual)": -0.18, "World min vol (labelled)": -0.15,
-    "SEL (Euro Stoxx Sel Div 30)": -0.30, "HLT (Europe healthcare)": -0.15, "WAT (Water)": -0.22,
-    "MEUD (Stoxx Europe 600)": -0.30, "CW8 (MSCI World)": -0.25, "ESE (S&P 500 in EUR)": -0.27,
-    "IQQI (Global infra)": -0.15, "PMEH (Europe real estate)": -0.30, "4GLD (Gold in EUR)": 0.15,
+    LIVRET_A: 0.025, MTA: -0.01, MTD: -0.08, MTH: -0.22, IEAC: -0.08,
+    EUN0: -0.18, WORLD_MIN_VOL: -0.15, SEL: -0.30, HLT: -0.15, WAT: -0.22,
+    MEUD: -0.30, CW8: -0.25, ESE: -0.27, IQQI: -0.15, PMEH: -0.30, GOLD: 0.15,
 }
 
 
@@ -202,10 +214,62 @@ def dca_static(rets: pd.DataFrame, weights: dict[str, float], base: float = 100.
 # --------------------------------------------------------------------------
 
 # Pillar -> return column: the default catalogue line the engine buys for each pillar.
-COL = {"safe_cash": "Livret A", "bonds_cash": "MTA (Euro gov 1-3Y)", "stable_equities": "HLT (Europe healthcare)",
-       "stocks_etfs": "ESE (S&P 500 in EUR)", "real_assets": "IQQI (Global infra)", "commodities": "4GLD (Gold in EUR)"}
+COL = {"safe_cash": LIVRET_A, "bonds_cash": MTA, "stable_equities": HLT,
+       "stocks_etfs": ESE, "real_assets": IQQI, "commodities": GOLD}
 # Balanced-profile target weights (%).
 TW = {"safe_cash": 20, "bonds_cash": 20, "stable_equities": 25, "stocks_etfs": 20, "real_assets": 5, "commodities": 10}
+# The pillars the core budget fills: every pillar except the reserve.
+CORE_TW = {c: w for c, w in TW.items() if c != "safe_cash"}
+ENGINE_MODES = ("engine_implemented", "engine_intended")
+
+
+def _monthly_budget(mode, empty, pnl, month_gain, base, reserve_pct, reinvest_pct):
+    """This month's budget and reserve %, and whether Hold & Protect applied."""
+    if mode not in ENGINE_MODES or empty:
+        return base, reserve_pct, False
+    if pnl > 0:
+        gain = pnl if mode == "engine_implemented" else max(0.0, month_gain)
+        return base + gain * reinvest_pct / 100, reserve_pct, False
+    return base, max(reserve_pct, 60.0), True
+
+
+def _underweight(val):
+    """Core pillars more than 0.5 point below target, with their shortfall in points."""
+    tot = sum(val.values())
+    under = []
+    if tot > 0:
+        for c, w in CORE_TW.items():
+            drift = val[c] / tot * 100 - w
+            if drift < -0.5:
+                under.append((c, -drift))
+    return under
+
+
+def _pillar_buys(budget, res, val, empty, fee_per_month):
+    """The reserve goes to the Livret A. The rest fills the most underweight pillars, or
+    follows the target weights when none is underweight or the portfolio is empty."""
+    reserve = budget * res / 100
+    core = max(0.0, budget - reserve - fee_per_month)
+    buys = {"safe_cash": reserve}
+    under = _underweight(val)
+    if under and not empty:
+        g = sum(x for _, x in under)
+        for c, x in under:
+            buys[c] = buys.get(c, 0) + core * x / g
+    else:
+        s = sum(CORE_TW.values())
+        for c, w in CORE_TW.items():
+            buys[c] = buys.get(c, 0) + core * w / s
+    return buys
+
+
+def _month_buys(mode, budget, res, val, empty, fee_per_month):
+    """This month's purchases by pillar, and the MSCI World purchase (simple8020 only)."""
+    if mode == "simple8020":
+        return {"safe_cash": 0.2 * budget}, 0.8 * budget
+    if mode == "livret":
+        return {"safe_cash": budget}, 0.0
+    return _pillar_buys(budget, res, val, empty, fee_per_month), 0.0
 
 
 def simulate(rets, mode, base=100.0, reserve_pct=20.0, reinvest_pct=25.0, fee_per_month=0.0):
@@ -219,82 +283,44 @@ def simulate(rets, mode, base=100.0, reserve_pct=20.0, reinvest_pct=25.0, fee_pe
       simple8020          80% MSCI World + 20% Livret A
       livret              100% Livret A
     The reserve goes to the Livret A; the rest fills the most underweight pillars."""
-    classes = list(TW)
-    val = {c: 0.0 for c in classes}
-    cost = {c: 0.0 for c in classes}
-    extra_col = {"CW8": 0.0}
-    extra_cost = 0.0
-    flows = []
-    contrib_total = 0.0
+    val = dict.fromkeys(TW, 0.0)
+    cost = dict.fromkeys(TW, 0.0)
+    world = world_cost = 0.0  # MSCI World held outside the pillars (simple8020 only)
+    flows, twr, budgets = [], [], []
+    contrib_total = max_budget = 0.0
     months_hold = 0
-    max_budget = 0.0
-    twr = []
-    budgets = []
     idx = list(rets.index)
     for t, ts in enumerate(idx):
         r = rets.loc[ts]
         # 1) market move during month t on existing holdings
-        start_total = sum(val.values()) + extra_col["CW8"]
-        for c in classes:
+        start_total = sum(val.values()) + world
+        for c in val:
             val[c] *= (1 + r[COL[c]])
-        extra_col["CW8"] *= (1 + r["CW8 (MSCI World)"])
-        end_total_pre = sum(val.values()) + extra_col["CW8"]
+        world *= (1 + r[CW8])
+        end_total_pre = sum(val.values()) + world
         if start_total > 0:
             twr.append(end_total_pre / start_total - 1)
-        month_gain = end_total_pre - start_total
         # 2) decide this month's budget at month-end
-        pnl = (sum(val.values()) - sum(cost.values())) + (extra_col["CW8"] - extra_cost)
-        empty = (sum(val.values()) + extra_col["CW8"]) <= 0
-        if mode in ("engine_implemented", "engine_intended"):
-            if empty:
-                budget, res = base, reserve_pct
-            elif mode == "engine_implemented" and pnl > 0:
-                budget, res = base + pnl * reinvest_pct / 100, reserve_pct
-            elif mode == "engine_intended" and pnl > 0:
-                budget, res = base + max(0.0, month_gain) * reinvest_pct / 100, reserve_pct
-            else:
-                budget, res = base, max(reserve_pct, 60.0)
-                months_hold += 1
-        else:
-            budget, res = base, reserve_pct
+        pnl = (sum(val.values()) - sum(cost.values())) + (world - world_cost)
+        empty = (sum(val.values()) + world) <= 0
+        budget, res, hold = _monthly_budget(mode, empty, pnl, end_total_pre - start_total,
+                                            base, reserve_pct, reinvest_pct)
+        months_hold += int(hold)
         budgets.append(budget)
         max_budget = max(max_budget, budget)
         # 3) allocate
-        if mode == "simple8020":
-            buys = {"safe_cash": 0.2 * budget}
-            extra_col["CW8"] += 0.8 * budget
-            extra_cost += 0.8 * budget
-        elif mode == "livret":
-            buys = {"safe_cash": budget}
-        else:
-            reserve = budget * res / 100
-            core = max(0.0, budget - reserve - fee_per_month)
-            buys = {"safe_cash": reserve}
-            tot = sum(val.values())
-            tw = {c: w for c, w in TW.items() if c != "safe_cash"}
-            under = []
-            if tot > 0:
-                for c, w in tw.items():
-                    drift = val[c] / tot * 100 - w
-                    if drift < -0.5:
-                        under.append((c, -drift))
-            if under and not empty:
-                g = sum(x for _, x in under)
-                for c, x in under:
-                    buys[c] = buys.get(c, 0) + core * x / g
-            else:
-                s = sum(tw.values())
-                for c, w in tw.items():
-                    buys[c] = buys.get(c, 0) + core * w / s
+        buys, world_buy = _month_buys(mode, budget, res, val, empty, fee_per_month)
+        world += world_buy
+        world_cost += world_buy
         for c, a in buys.items():
             val[c] += a
             cost[c] += a
         contrib_total += budget
         flows.append((t, -budget))
-    final = sum(val.values()) + extra_col["CW8"]
+    final = sum(val.values()) + world
     flows.append((len(idx) - 1, final))
     w = np.cumprod(1 + np.array(twr))
     dd = (w / np.maximum.accumulate(w) - 1).min() if len(w) else 0.0
     cash_share = val["safe_cash"] / final if final else 0
-    return dict(contrib=contrib_total, final=final, irr=irr_monthly(flows), maxdd=dd, hold=months_hold,
-                max_budget=max_budget, cash_share=cash_share, budgets=budgets)
+    return {"contrib": contrib_total, "final": final, "irr": irr_monthly(flows), "maxdd": dd,
+            "hold": months_hold, "max_budget": max_budget, "cash_share": cash_share, "budgets": budgets}

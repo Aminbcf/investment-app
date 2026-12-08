@@ -1,6 +1,6 @@
 """Memo §6.3 and Appendix B: catalogue-wide pillars, and the default mix without gold.
 
-Usage: python catalog_spread.py [DATA_DIR]
+Usage: python catalog_spread.py
 """
 
 import sys

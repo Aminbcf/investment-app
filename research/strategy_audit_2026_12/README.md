@@ -26,7 +26,7 @@ Compare `data/results/` with [`reference_output/`](reference_output/), which hol
 - The Livret A rate path in `common.py` stops at the 1 August 2026 rate. Extend `LIVRET_A_PATH` after each review.
 - `rss_stats.py` reads whatever news items the database holds now. The reference output used the 109 items stored on 8 December 2026.
 
-Every script except `engine_checks.py` and `rss_stats.py` also takes the data directory as its first argument, for example `run_all.py path/to/data path/to/results`. The data directory is git-ignored: price histories are downloaded, not committed.
+`fetch_data.py` and the market-data scripts read and write only `data/` next to them, and take no paths from the command line. That folder is git-ignored: price histories are downloaded, not committed. `fetch_data.py` overwrites the files there, so copy the folder first to keep an earlier download.
 
 ## Which script supports which part of the memo
 

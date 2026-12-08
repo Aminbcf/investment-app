@@ -1,6 +1,6 @@
 """Memo §6.3 and §6.6: instrument risk, correlation with MSCI World, static mixes.
 
-Usage: python instruments.py [DATA_DIR]
+Usage: python instruments.py
 """
 
 import math

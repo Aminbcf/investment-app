@@ -1,10 +1,11 @@
 """Download the daily price histories the audit uses from Yahoo Finance.
 
 Writes one CSV of adjusted closes per symbol, plus _meta.json (name, currency, first and
-last date, last close), into DATA_DIR. Yahoo revises adjusted closes when funds pay
-distributions, so a later download can move the memo's numbers slightly.
+last date, last close), into data/ next to this script, overwriting the files of any
+earlier download. Yahoo revises adjusted closes when funds pay distributions, so a later
+download can move the memo's numbers slightly.
 
-Usage: python fetch_data.py [DATA_DIR]
+Usage: python fetch_data.py
 """
 
 import json

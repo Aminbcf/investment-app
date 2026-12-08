@@ -4,7 +4,7 @@ static statistics and shocks for every candidate mix, and the forward 36-month h
 Bear / Base / Bull are the 5th percentile, median and 95th percentile end values over the
 114 rolling 36-month windows starting Jul 2014 to Dec 2023 (EUR 3,600 contributed).
 
-Usage: python scenarios.py [DATA_DIR]
+Usage: python scenarios.py
 """
 
 import sys

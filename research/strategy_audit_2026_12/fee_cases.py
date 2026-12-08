@@ -3,7 +3,7 @@
 PEA brokerage at the 0.5% legal cap on the EUR 45 of monthly PEA tranches, plus four CTO
 orders a month at EUR 1 or EUR 1.99.
 
-Usage: python fee_cases.py [DATA_DIR]
+Usage: python fee_cases.py
 """
 
 import sys

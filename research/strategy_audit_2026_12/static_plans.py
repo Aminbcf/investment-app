@@ -6,7 +6,7 @@ M  rolling 36-month IRR percentiles and windows trailing the Livret A
 N0 GFC returns (2 Jan 2008 to 9 Mar 2009) used to calibrate the GFC-style shock
 N  shock scenarios on a EUR 10,000 portfolio
 
-Usage: python static_plans.py [DATA_DIR]
+Usage: python static_plans.py
 """
 
 import sys

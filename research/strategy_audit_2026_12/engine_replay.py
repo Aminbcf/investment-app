@@ -3,7 +3,7 @@
 Shows the gain-reinvestment blow-up (EUR 341,783 asked against EUR 14,900 planned)
 and rolling 36-month windows for the rule sets.
 
-Usage: python engine_replay.py [DATA_DIR]
+Usage: python engine_replay.py
 """
 
 import sys

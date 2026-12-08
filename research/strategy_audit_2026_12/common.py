@@ -27,10 +27,12 @@ def init_script() -> None:
     warnings.filterwarnings("ignore")
 
 
-def data_dir(argv: list[str] | None = None) -> Path:
-    """The data directory: first command-line argument, else ./data next to the scripts."""
-    argv = sys.argv if argv is None else argv
-    return Path(argv[1]) if len(argv) > 1 else DEFAULT_DATA_DIR
+def data_dir() -> Path:
+    """The data directory: data/ next to the scripts, filled by fetch_data.py and git-ignored.
+
+    The scripts take no paths from the command line, so they read and write only here.
+    """
+    return DEFAULT_DATA_DIR
 
 
 def read_close(d: Path, sym: str, clean: bool = True) -> pd.Series:

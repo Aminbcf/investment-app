@@ -2,9 +2,9 @@
 
 Reads the catalogue from src/investment_agent/market/catalog.py without importing the app
 and flags every line whose reference price is more than 20% away from the latest close in
-DATA_DIR, the threshold of Gate 3.4.
+data/, the threshold of Gate 3.4.
 
-Usage: python catalog_prices.py [DATA_DIR]
+Usage: python catalog_prices.py
 """
 
 import ast

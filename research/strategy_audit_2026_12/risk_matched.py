@@ -1,6 +1,6 @@
 """Memo §5.1 and §7.1: the "Balanced-simple" candidates against the current pillars.
 
-Usage: python risk_matched.py [DATA_DIR]
+Usage: python risk_matched.py
 """
 
 import sys

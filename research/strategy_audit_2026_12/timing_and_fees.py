@@ -6,7 +6,7 @@ I  rolling 36-month IRR percentiles for the engine rule sets
 J  2021-22 cohorts: cost of Hold & Protect
 K  fee drag on the constant pillar plan
 
-Usage: python timing_and_fees.py [DATA_DIR]
+Usage: python timing_and_fees.py
 """
 
 import sys
